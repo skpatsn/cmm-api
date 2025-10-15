@@ -9,4 +9,5 @@ urlpatterns = [
     path("meetings/completed/", views.CompletedMeetingsAPIView.as_view(), name="meeting-completed"),
     path("meetings/<int:pk>/approve/", views.MeetingApprovalAPIView.as_view(), name="meeting-approve"),
     path("reports/expenses/", views.ExpenseSummaryAPIView.as_view(), name="report-expenses"),
+    path("meetings/<int:pk>/", views.MeetingDetailAPIView.as_view(), name="meeting-detail"),
 ]

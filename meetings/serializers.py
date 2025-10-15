@@ -6,13 +6,20 @@ from .models import Meeting
 class MeetingCreateSerializer(serializers.ModelSerializer):
     distance_km = serializers.DecimalField(max_digits=6, decimal_places=2, min_value=0)
     expenses = serializers.DecimalField(max_digits=8, decimal_places=2, min_value=0)
+    user = serializers.StringRelatedField(read_only=True)
+    location = serializers.CharField(required=False, allow_blank=True)
+    email = serializers.EmailField(required=True)  # ensure email is required
+
     class Meta:
         model = Meeting
-        exclude = ("user", "approved_by", "approval_status", "created_at", "updated_at", "duration_minutes")
-        user = serializers.StringRelatedField(read_only=True)
-        location = serializers.CharField(required=False, allow_blank=True)
-
-
+        exclude = (
+            # "user",
+            "approved_by",
+            "approval_status",
+            "created_at",
+            "updated_at",
+            "duration_minutes",
+        )
     def validate_meeting_date(self, value):
         # no back-date allowed except today or future
         if value < timezone.localdate():

@@ -17,12 +17,29 @@ from .serializers import (
 from .permissions import IsHOOrMgmt
 from rest_framework.views import APIView
 
+
+
+# 🔹 List all meetings OR create a new one
+class MeetingListCreateAPIView(generics.ListCreateAPIView):
+    queryset = Meeting.objects.all().order_by('-id')
+    serializer_class = MeetingCreateSerializer
+
+
+# 🔹 Retrieve, update, or delete a specific meeting by ID
+class MeetingDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Meeting.objects.all()
+    serializer_class = MeetingCreateSerializer
 # Create meeting (user creates own meeting)
 class MeetingCreateAPIView(generics.CreateAPIView):
     serializer_class = MeetingCreateSerializer
     permission_classes = [IsAuthenticated]
     
     def perform_create(self, serializer):
+        user = self.request.user
+        meeting = serializer.save(user=user)
+        # If location is blank, fill from user
+        if not meeting.location and user.location:
+            meeting.location = user.location
         request_id = self.request.data.get("request_id")
         if request_id and Meeting.objects.filter(request_id=request_id).exists():
             return Response({"detail": "Duplicate request ignored"}, status=200)
